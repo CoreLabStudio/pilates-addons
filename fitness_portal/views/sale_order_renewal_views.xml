@@ -14,11 +14,14 @@
                 <field name="is_subscription" invisible="1"/>
                 <field name="subscription_state" invisible="1"/>
                 <field name="fitness_subscription_product_id" invisible="1"/>
+                <field name="fitness_renew_cash_open" invisible="1"/>
                 <!-- Only a running or closed membership can be renewed, and
                      only by the desk. Closed renews as a new membership from
                      today (the daily job closes a plan the day after its last
-                     paid day). Hidden rather than disabled: a button that
-                     refuses when pressed teaches nothing. -->
+                     paid day). A running one only inside its renewal window,
+                     the same days the student's shop allows. Hidden rather
+                     than disabled: a button that refuses when pressed teaches
+                     nothing. -->
                 <button name="action_fitness_renew_cash"
                         type="object"
                         string="Renew (cash)"
@@ -26,7 +29,8 @@
                         groups="fitness_core.group_fitness_manager"
                         invisible="not is_subscription
                                    or subscription_state not in ('3_progress', '6_churn')
-                                   or not fitness_subscription_product_id"
+                                   or not fitness_subscription_product_id
+                                   or not fitness_renew_cash_open"
                         confirm="Take the next period's payment in cash? The student will be invoiced and emailed."/>
             </xpath>
         </field>

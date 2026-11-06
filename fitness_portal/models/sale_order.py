@@ -462,6 +462,27 @@ class SaleOrder(models.Model):
     # the dependency runs the other way. It would have worked with both
     # installed and broken fitness_subscriptions on its own.
 
+    # Whether Renew (cash) would do anything today. Read by the button only,
+    # so it is hidden outside the window: it used to ask "Take the next
+    # period's payment in cash?" and only refuse after the manager said yes.
+    # Not stored - it moves with the calendar, not with the record.
+    fitness_renew_cash_open = fields.Boolean(
+        compute='_compute_fitness_renew_cash_open', compute_sudo=True)
+
+    def _compute_fitness_renew_cash_open(self):
+        # The same two cases action_fitness_renew_cash accepts: closed is
+        # renewed as a new membership whatever the date, running only inside
+        # its window.
+        for order in self:
+            if not order.is_subscription:
+                order.fitness_renew_cash_open = False
+            elif order.subscription_state == '6_churn':
+                order.fitness_renew_cash_open = True
+            else:
+                order.fitness_renew_cash_open = bool(
+                    order.subscription_state == '3_progress'
+                    and order._fitness_renewable_now())
+
     def action_fitness_renew_cash(self, new_plan=None):
         """Take the next period's money in cash, on the plan she is already on.
 
@@ -584,11 +605,16 @@ class SaleOrder(models.Model):
                 'type': 'success',
                 'sticky': False,
                 'title': _("Membership renewed"),
+                # Her last paid day. next_invoice_date is the first day she
+                # has NOT paid for, so showing it said "paid up to 17 Nov"
+                # for a period that ends on the 16th.
                 'message': _(
                     "%(who)s is paid up to %(date)s. Invoice %(inv)s was "
                     "sent to her.",
                     who=order.partner_id.name,
-                    date=order.next_invoice_date or '-',
+                    date=(format_date(self.env, order.next_invoice_date
+                                      - timedelta(days=1))
+                          if order.next_invoice_date else '-'),
                     inv=invoice.name),
                 'next': {'type': 'ir.actions.act_window_close'},
             },
