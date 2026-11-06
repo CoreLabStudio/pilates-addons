@@ -7,6 +7,8 @@ from odoo.exceptions import UserError
 from odoo import models, fields, api, _
 from odoo.tools import format_date
 from odoo.addons.fitness_core.models.studio_time import studio_tz
+from odoo.addons.fitness_core.models.studio_lang import (
+    recipient_lang, studio_date, studio_datetime)
 
 # The studio is in Spain. Times on this dashboard follow the studio's clock,
 # not the server's and not whichever timezone the viewing user is set to.
@@ -225,6 +227,8 @@ class FitnessAdminDashboard(models.TransientModel):
 
         for rec in self:
             day_start, day_end, span_days = rec._range_bounds()
+            # The manager's language, which the fields are cached by.
+            lang = rec.env.lang or recipient_lang(rec.env, rec.env.user)
             # ── Today's classes ───────────────────────────────────────────────
             # 5 rows left the card short of the two stacked cards beside it.
             # The height is matched with real classes rather than padding;
@@ -255,7 +259,9 @@ class FitnessAdminDashboard(models.TransientModel):
                 for cls in classes:
                     local = pytz.utc.localize(cls.start).astimezone(studio_tz)
                     time_str = local.strftime('%H:%M')
-                    day_cell = (f'<td>{_html.escape(local.strftime("%a %d"))}</td>'
+                    # Babel, not strftime: strftime spells the weekday in
+                    # the server's locale - "Fri 06" for a Spanish manager.
+                    day_cell = (f'<td>{_html.escape(studio_date(rec.env, local.date(), "EEE d", lang))}</td>'
                                 if show_day else '')
                     teacher = _html.escape(cls.user_id.name or '—')
                     name = _html.escape(cls.name or '—')
@@ -342,8 +348,9 @@ class FitnessAdminDashboard(models.TransientModel):
                         conv.partner_id.name if conv.partner_id else '—'
                     )
                     role = _html.escape(conv.role or '—')
+                    # In the manager's language: strftime wrote "06 Nov".
                     last = (
-                        pytz.utc.localize(conv.last_activity).astimezone(studio_tz).strftime('%d %b %H:%M')
+                        studio_datetime(rec.env, conv.last_activity, 'd MMM HH:mm', lang)
                         if conv.last_activity else '—'
                     )
                     url = rec._record_url('fitness.studio.conversation', conv.id)
