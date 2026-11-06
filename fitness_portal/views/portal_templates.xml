@@ -1675,12 +1675,13 @@
 
                 <!-- What the matricula buys. Memberships tab only: the fee
                      applies to memberships, and the sheet is explicit that
-                     bonos carry none. Static copy - there is no matricula
-                     field on any model, by decision. -->
+                     bonos carry none. The price is the registration
+                     product's (lbl_registration, built in the controller),
+                     so a new fee reaches this line without an edit here. -->
                 <t t-if="active_tab == 'subscriptions'">
                     <div style="margin:0 16px 16px;padding:14px 16px;background:var(--mv-card-bg);border:1px solid var(--mv-border);border-radius:14px;">
                         <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--mv-muted);margin:0 0 6px;">What your registration includes</div>
-                        <p style="font-size:0.86rem;font-weight:600;color:var(--mv-ink-text);margin:0 0 8px;">Registration €39 — free with a 3-month membership or longer</p>
+                        <p t-if="lbl_registration" style="font-size:0.86rem;font-weight:600;color:var(--mv-ink-text);margin:0 0 8px;" t-out="lbl_registration"/>
                         <!-- The 30-day rule. Built in the controller from the
                              fee product's price and the rule's own day count
                              (_fee_window_label), so it is one translated

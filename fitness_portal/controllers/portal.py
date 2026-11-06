@@ -1793,6 +1793,7 @@ class FitnessStudentPortal(http.Controller):
 
         return request.render('fitness_portal.portal_packages', {
             'active_tab':               active_tab,
+            'lbl_registration':         self._registration_label(),
             'groups':                   groups,
             'chips':                    chips,
             'active_chip':              active_chip,
@@ -3676,6 +3677,33 @@ class FitnessStudentPortal(http.Controller):
         product = request.env.ref('fitness_subscriptions.product_matricula',
                                   raise_if_not_found=False)
         return product.sudo() if product else product
+
+    def _registration_label(self):
+        """The registration line on the Memberships tab, at today's price.
+
+        It used to be typed into the template as "Registration €39", so a
+        change of the fee's price in the app never reached the page. Read
+        from the registration product; empty when there is none, and the
+        line is then not shown. Whole euros have no decimals ("39 €"), the
+        way the studio writes them.
+        """
+        product = self._matricula_product()
+        if not product:
+            return ''
+        lang = request.env.lang or 'en_US'
+        cents = round(float(product.list_price or 0.0) * 100)
+        if cents % 100 == 0:
+            number = '%d' % (cents // 100)
+        else:
+            number = '%.2f' % (cents / 100.0)
+            if lang != 'en_US':
+                number = number.replace('.', ',')
+        symbol = (product.currency_id or request.env.company.currency_id).symbol or '€'
+        price = ('%s%s' % (symbol, number) if lang == 'en_US'
+                 else '%s %s' % (number, symbol))
+        return request.env._(
+            "Registration %(price)s — free with a 3-month membership or longer",
+            price=price)
 
     @staticmethod
     def _has_paid_membership_before(partner):

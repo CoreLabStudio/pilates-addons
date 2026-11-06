@@ -94,3 +94,7 @@ from . import test_renewals_list
 from . import test_fee_after_30_days
 from . import test_fee_window_note
 from . import test_desk_sale_path
+from . import test_gift_reason_in_report
+from . import test_renew_cash_window_and_date
+from . import test_dashboard_dates_in_language
+from . import test_registration_price_from_product
