@@ -399,6 +399,8 @@ msgstr "Missatges"
 
 #. module: fitness_bookings
 #: model_terms:ir.ui.view,arch_db:fitness_bookings.view_fitness_booking_reassign_wizard_form
+#. odoo-python
+#: code:addons/fitness_bookings/models/fitness_booking.py:0
 msgid "Cancel or move this student"
 msgstr "Cancel·lar o canviar de classe"
 
@@ -1370,6 +1372,7 @@ msgstr "Moure"
 
 #. module: fitness_bookings
 #: model_terms:ir.ui.view,arch_db:fitness_bookings.view_fitness_booking_reassign_wizard_form
+#: model:ir.actions.act_window,name:fitness_bookings.action_fitness_booking_reassign
 msgid "Cancel or move students"
 msgstr "Cancel·lar o moure alumnes"
 
@@ -1433,3 +1436,8 @@ msgstr ""
 #, python-format
 msgid "Online booking closes %(minutes)s minutes before the class starts."
 msgstr "La reserva en línia es tanca %(minutes)s minuts abans que comenci la classe."
+
+#. module: fitness_bookings
+#: model_terms:ir.ui.view,arch_db:fitness_bookings.view_fitness_booking_form
+msgid "Cancel or Move"
+msgstr "Cancel·lar o moure"

@@ -67,6 +67,7 @@ msgstr "Planes de suscripción"
 
 #. module: fitness_subscriptions
 #: model:ir.ui.menu,name:fitness_subscriptions.menu_fitness_membership_balances
+#: model:ir.actions.act_window,name:fitness_subscriptions.action_fitness_membership_balances
 msgid "Membership Balances"
 msgstr "Saldos de membresía"
 
@@ -375,3 +376,17 @@ msgstr "Has alcanzado tu límite semanal de %(n)s clases. Tu cupo se renueva al 
 #, python-format
 msgid "No active subscription or package covers this class type. Contact the studio if you think this is an error."
 msgstr "Ninguna suscripción ni bono activo cubre este tipo de clase. Contacta con el estudio si crees que es un error."
+
+#. module: fitness_subscriptions
+#: model_terms:ir.actions.act_window,help:fitness_subscriptions.action_fitness_membership_balances
+msgid ""
+"Active subscriptions with their weekly usage and floating credits appear "
+"here."
+msgstr ""
+"Aquí aparecen las membresías activas con su uso semanal y sus créditos "
+"flexibles."
+
+#. module: fitness_subscriptions
+#: model_terms:ir.actions.act_window,help:fitness_subscriptions.action_fitness_membership_balances
+msgid "No active memberships yet"
+msgstr "Aún no hay membresías activas"

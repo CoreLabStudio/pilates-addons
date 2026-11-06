@@ -341,9 +341,10 @@ msgid "Reformer discounts"
 msgstr "Descuentos en Reformer"
 
 #. module: fitness_portal
-#: model_terms:ir.ui.view,arch_db:fitness_portal.portal_packages
-msgid "Registration €39 — free with a 3-month membership or longer"
-msgstr "Matrícula 39 € - GRATIS al elegir una membresía de 3 meses o más"
+#. odoo-python
+#: code:addons/fitness_portal/controllers/portal.py:0
+msgid "Registration %(price)s — free with a 3-month membership or longer"
+msgstr "Matrícula %(price)s - GRATIS al elegir una membresía de 3 meses o más"
 
 #. module: fitness_portal
 #: model_terms:ir.ui.view,arch_db:fitness_portal.portal_packages
@@ -2733,6 +2734,8 @@ msgstr "Ver clases"
 
 #. module: fitness_portal
 #: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_student_list
+#: model:ir.actions.act_window,name:fitness_portal.action_fitness_student_list
+#: model:ir.actions.server,name:fitness_portal.action_fitness_student_list_server
 msgid "Students"
 msgstr "Alumnos"
 
@@ -2847,6 +2850,7 @@ msgstr "Tarjeta (en línea)"
 #. module: fitness_portal
 #: model:ir.model.fields,field_description:fitness_portal.field_fitness_studio_conversation__message_ids
 #: model:ir.ui.menu,name:fitness_portal.menu_fitness_studio_messages
+#: model:ir.actions.act_window,name:fitness_portal.action_fitness_studio_messages
 msgid "Messages"
 msgstr "Mensajes"
 
@@ -3489,6 +3493,7 @@ msgstr "Nombre"
 
 #. module: fitness_portal
 #: model_terms:ir.ui.view,arch_db:fitness_portal.portal_profile_edit
+#: model:ir.model.fields.selection,name:fitness_portal.selection__fitness_duplicate_candidate__matched_on__email
 msgid "Email"
 msgstr "Correo electrónico"
 
@@ -4372,6 +4377,7 @@ msgstr "Contraseña"
 #. module: fitness_portal
 #: model_terms:ir.ui.view,arch_db:fitness_portal.view_student_profile_simple
 #: model_terms:ir.ui.view,arch_db:fitness_portal.view_teacher_profile_simple
+#: model:ir.model.fields.selection,name:fitness_portal.selection__fitness_duplicate_candidate__matched_on__phone
 msgid "Phone"
 msgstr "Teléfono"
 
@@ -5364,6 +5370,8 @@ msgstr "Regalar crédito"
 
 #. module: fitness_portal
 #: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_desk_sale_wizard_form
+#: model:ir.actions.act_window,name:fitness_portal.action_fitness_desk_sale
+#: model:ir.ui.menu,name:fitness_portal.menu_fitness_desk_sale
 msgid "Sell at the desk"
 msgstr "Vender en recepción"
 
@@ -5396,6 +5404,8 @@ msgstr "Hacer alumno"
 
 #. module: fitness_portal
 #: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_make_student_wizard_form
+#: model:ir.actions.act_window,name:fitness_portal.action_fitness_make_student
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_partner_form_make_student
 msgid "Make This Person a Student"
 msgstr "Hacer alumna a esta persona"
 
@@ -5986,3 +5996,371 @@ msgstr "Pedidos confirmados movidos"
 #: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_join_log__email
 msgid "Verified address"
 msgstr "Dirección verificada"
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/fitness_duplicate_candidate.py:0
+msgid "(archived)"
+msgstr "(archivado)"
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/fitness_duplicate_candidate.py:0
+msgid "(no name)"
+msgstr "(sin nombre)"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"<strong>One of these is archived.</strong>\n"
+"                        An archived contact has no name tag, so check this\n"
+"                        really is the same person before merging:"
+msgstr ""
+"<strong>Uno de estos contactos está archivado.</strong> Un contacto "
+"archivado no tiene etiqueta con su nombre, así que comprueba que de verdad "
+"es la misma persona antes de fusionarlos:"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_sale_order_tree_fitness_cash
+msgid "Approve"
+msgstr "Aprobar"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__archived_names
+msgid "Archived among them"
+msgstr "Archivados entre ellos"
+
+#. module: fitness_portal
+#: model:ir.model.fields,help:fitness_portal.field_fitness_duplicate_candidate__archived_names
+msgid ""
+"Archived contacts are easy to merge away by accident, because nothing on "
+"screen otherwise says they are there."
+msgstr ""
+"Es fácil eliminar sin querer un contacto archivado al fusionar, porque nada "
+"más en pantalla indica que existe."
+
+#. module: fitness_portal
+#: model:ir.model.fields,help:fitness_portal.field_fitness_duplicate_candidate__has_history
+msgid ""
+"At least one of these contacts has bookings or confirmed orders, so somebody"
+" is signing in and not seeing them."
+msgstr ""
+"Al menos uno de estos contactos tiene reservas o pedidos confirmados, así "
+"que alguien entra en la app y no los ve."
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__booking_count
+msgid "Bookings"
+msgstr "Reservas"
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/fitness_duplicate_candidate.py:0
+msgid ""
+"Both contacts have a running membership. Merging would leave one person "
+"paying twice, with two billing dates. End one of them first."
+msgstr ""
+"Los dos contactos tienen una membresía en curso. Al fusionarlos, una misma "
+"persona pagaría dos veces, con dos fechas de cobro. Termina primero una de "
+"ellas."
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/fitness_duplicate_candidate.py:0
+msgid ""
+"Both contacts hold a booking in the same class (%(name)s). Merging would put"
+" one student in that class twice and the seat count would be wrong. Cancel "
+"one booking first."
+msgstr ""
+"Los dos contactos tienen reserva en la misma clase (%(name)s). Al "
+"fusionarlos, una alumna quedaría dos veces en esa clase y el recuento de "
+"plazas sería erróneo. Cancela primero una de las reservas."
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/fitness_duplicate_candidate.py:0
+msgid ""
+"Both of these contacts have their own login (%(a)s, %(b)s). Merging would "
+"leave two accounts pointing at one contact. Close or archive one account "
+"first, then merge."
+msgstr ""
+"Los dos contactos tienen su propio usuario (%(a)s, %(b)s). Al fusionarlos "
+"quedarían dos cuentas apuntando a un solo contacto. Cierra o archiva primero"
+" una de las cuentas y después fusiónalos."
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__has_history
+msgid "Carries history"
+msgstr "Tiene historial"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_sale_order_form_fitness_cash
+msgid "Cash received - approve"
+msgstr "Efectivo recibido - aprobar"
+
+#. module: fitness_portal
+#: model:ir.actions.act_window,name:fitness_portal.action_fitness_cash_requests
+#: model:ir.ui.menu,name:fitness_portal.menu_fitness_cash_requests
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_sale_order_tree_fitness_cash
+msgid "Cash requests"
+msgstr "Solicitudes de pago en efectivo"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_sale_order_form_fitness_cash
+msgid ""
+"Close this request as unpaid? The order is cancelled and the student is "
+"told. Nothing is charged."
+msgstr ""
+"¿Cerrar esta solicitud como no pagada? El pedido se cancela y se avisa a la "
+"alumna. No se cobra nada."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_sale_order_form_fitness_cash
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_sale_order_tree_fitness_cash
+msgid ""
+"Confirm the student has paid this in cash? Her credits become active "
+"immediately and she is invoiced and emailed."
+msgstr ""
+"¿Confirmas que la alumna lo ha pagado en efectivo? Sus créditos se activan "
+"al momento y recibe la factura por correo."
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__order_count
+msgid "Confirmed orders"
+msgstr "Pedidos confirmados"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__partner_ids
+msgid "Contacts"
+msgstr "Contactos"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid "Contacts sharing this address"
+msgstr "Contactos que comparten esta dirección"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__resolved
+msgid "Dealt with"
+msgstr "Resuelto"
+
+#. module: fitness_portal
+#: model_terms:ir.actions.act_window,help:fitness_portal.action_fitness_duplicate_join_log
+msgid ""
+"Every automatic join is written here before it happens,\n"
+"                because the merge deletes the other contact and there is\n"
+"                no way back afterwards."
+msgstr ""
+"Cada unión automática se anota aquí antes de hacerse, porque la fusión "
+"elimina el otro contacto y después no hay vuelta atrás."
+
+#. module: fitness_portal
+#: model:ir.model.fields,help:fitness_portal.field_fitness_duplicate_candidate__partner_names
+msgid ""
+"Every contact sharing this address, archived ones marked. The count beside "
+"it includes archived contacts; the name tags do not, which is why this "
+"exists."
+msgstr ""
+"Todos los contactos que comparten esta dirección, con los archivados "
+"marcados. El número de al lado incluye los contactos archivados; las "
+"etiquetas con los nombres no, y por eso existe este campo."
+
+#. module: fitness_portal
+#: model:ir.actions.server,name:fitness_portal.ir_cron_fitness_close_ended_memberships_ir_actions_server
+msgid "Fitness: close ended memberships and tell the student"
+msgstr "Fitness: cerrar las membresías terminadas y avisar a la alumna"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__checked
+msgid "I have checked these are the same person"
+msgstr "He comprobado que son la misma persona"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__matched_on
+msgid "Matched on"
+msgstr "Coincide en"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid "Merge"
+msgstr "Fusionar"
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/fitness_duplicate_candidate.py:0
+msgid ""
+"Merge handles two contacts at a time; this row has %(count)s: %(names)s. "
+"Sort it out from the contacts screen."
+msgstr ""
+"Fusionar trabaja con dos contactos a la vez; esta fila tiene %(count)s: "
+"%(names)s. Resuélvelo desde la pantalla de contactos."
+
+#. module: fitness_portal
+#: model:ir.actions.act_window,name:fitness_portal.action_fitness_duplicate_join_log
+#: model:ir.ui.menu,name:fitness_portal.menu_fitness_duplicate_join_log
+msgid "Merge history"
+msgstr "Historial de fusiones"
+
+#. module: fitness_portal
+#: model:ir.model.fields,help:fitness_portal.field_fitness_duplicate_candidate__checked
+msgid ""
+"Merge will not run until this is ticked. The tick is the record that a "
+"person looked, which is the only thing standing between a shared family "
+"address and two people being fused into one."
+msgstr ""
+"Fusionar no se ejecuta hasta que se marque esta casilla. La marca deja "
+"constancia de que una persona lo ha revisado, y es lo único que impide que "
+"una dirección familiar compartida acabe uniendo a dos personas en una."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"Merging cannot be undone. The contact                                      "
+"that holds less history will be removed"
+"                                      and everything on it moved across."
+"                                      Check the names above first, including"
+"                                      any marked (archived)."
+msgstr ""
+"La fusión no se puede deshacer. Se eliminará el contacto con menos historial"
+" y todo lo que tenga pasará al otro. Revisa antes los nombres de arriba, "
+"también los marcados como (archivado)."
+
+#. module: fitness_portal
+#: model_terms:ir.actions.act_window,help:fitness_portal.action_fitness_duplicate_candidate
+msgid "No duplicate contacts to look at."
+msgstr "No hay contactos duplicados que revisar."
+
+#. module: fitness_portal
+#: model_terms:ir.actions.act_window,help:fitness_portal.action_fitness_cash_requests
+msgid "Nobody is waiting to pay"
+msgstr "Nadie está pendiente de pagar"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_sale_order_form_fitness_cash
+msgid "Not paid - decline"
+msgstr "No pagado - rechazar"
+
+#. module: fitness_portal
+#: model_terms:ir.actions.act_window,help:fitness_portal.action_fitness_duplicate_join_log
+msgid "Nothing has been joined automatically."
+msgstr "No se ha unido nada automáticamente."
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/fitness_duplicate_candidate.py:0
+msgid ""
+"One of these is a staff account. Merging it would move its access as well, "
+"so it is not done from here."
+msgstr ""
+"Uno de estos contactos es una cuenta del personal. Al fusionarlo se movería "
+"también su acceso, así que no se hace desde aquí."
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/fitness_duplicate_candidate.py:0
+msgid "Only a studio manager can merge contacts."
+msgstr "Solo un gerente del estudio puede fusionar contactos."
+
+#. module: fitness_portal
+#: model:ir.model.fields,help:fitness_portal.field_fitness_duplicate_candidate__matched_on
+msgid ""
+"Phone matches are the ones an email search cannot find: the same student "
+"with a work address on one contact and a personal one on the other."
+msgstr ""
+"Las coincidencias por teléfono son las que una búsqueda por correo no "
+"encuentra: la misma alumna con el correo del trabajo en un contacto y el "
+"personal en el otro."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid "Possible duplicate"
+msgstr "Posible duplicado"
+
+#. module: fitness_portal
+#: model:ir.model,name:fitness_portal.model_fitness_duplicate_candidate
+msgid "Possible duplicate contacts"
+msgstr "Posibles contactos duplicados"
+
+#. module: fitness_portal
+#: model:ir.actions.act_window,name:fitness_portal.action_fitness_duplicate_candidate
+#: model:ir.ui.menu,name:fitness_portal.menu_fitness_duplicate_candidate
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_list
+msgid "Possible duplicates"
+msgstr "Posibles duplicados"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_sale_order_form_fitness_renewal
+msgid "Renew (cash)"
+msgstr "Renovar (efectivo)"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__email
+msgid "Shared address or number"
+msgstr "Dirección o número compartido"
+
+#. module: fitness_portal
+#: model:ir.ui.menu,name:fitness_portal.menu_fitness_student_list
+msgid "Student List"
+msgstr "Lista de alumnas"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_sale_order_form_fitness_renewal
+msgid ""
+"Take the next period's payment in cash? The student will be invoiced and "
+"emailed."
+msgstr ""
+"¿Cobrar en efectivo el próximo periodo? La alumna recibirá la factura por "
+"correo."
+
+#. module: fitness_portal
+#: model_terms:ir.actions.act_window,help:fitness_portal.action_fitness_duplicate_candidate
+msgid ""
+"This list is rebuilt every night. It holds the shared addresses\n"
+"                the system would not join on its own - two accounts on one\n"
+"                address, or names that do not match - because joining those\n"
+"                wrongly cannot be undone."
+msgstr ""
+"Esta lista se rehace cada noche. Recoge las direcciones compartidas que el "
+"sistema no une por su cuenta - dos cuentas con una misma dirección, o "
+"nombres que no coinciden - porque unirlas por error no se puede deshacer."
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/fitness_duplicate_candidate.py:0
+msgid ""
+"Tick \"I have checked these are the same person\" first. Merging cannot be "
+"undone, and a shared address is ordinary in a family."
+msgstr ""
+"Marca primero \"He comprobado que son la misma persona\". La fusión no se "
+"puede deshacer, y compartir dirección es normal en una familia."
+
+#. module: fitness_portal
+#: model:ir.model.fields,help:fitness_portal.field_fitness_duplicate_candidate__reason
+msgid "What stopped this being joined automatically at verification."
+msgstr "Qué impidió que se uniera automáticamente al verificar."
+
+#. module: fitness_portal
+#: model_terms:ir.actions.act_window,help:fitness_portal.action_fitness_cash_requests
+msgid ""
+"When a student chooses \"Pay cash at the studio\" in the app, her\n"
+"                order waits here until somebody confirms the money arrived.\n"
+"                Nothing is hers until then - no credits, no bookings."
+msgstr ""
+"Cuando una alumna elige \"Pagar en efectivo en el estudio\" en la app, su "
+"pedido espera aquí hasta que alguien confirma que ha llegado el dinero. "
+"Hasta entonces no tiene nada: ni créditos ni reservas."
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__partner_names
+msgid "Who they are"
+msgstr "Quiénes son"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__reason
+msgid "Why it needs a person"
+msgstr "Por qué hace falta una persona"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__login_count
+msgid "With a login"
+msgstr "Con usuario"
