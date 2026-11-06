@@ -1208,6 +1208,12 @@ class FitnessBooking(models.Model):
         self.ensure_one()
         self._assert_may_correct_mark()
         reason = self._require_reason(reason)
+        # The same dialog confirmed twice (a double click, or a second tab
+        # left open) reaches here with the booking already cancelled. It is
+        # refused either way and the credit went back once; this only says
+        # what actually happened instead of "a booked one uses Cancel or Move".
+        if self.state == 'cancelled':
+            raise UserError(self.env._("This booking is already cancelled."))
         if self.state not in ('attended', 'no_show'):
             raise UserError(self.env._(
                 "Only a booking marked Attended or No-show is cancelled "

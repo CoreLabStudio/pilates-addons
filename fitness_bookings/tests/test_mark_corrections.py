@@ -195,6 +195,30 @@ class TestMarkCorrections(CorrectionFixture, TransactionCase):
         self.assertEqual(self._left(), start_balance)
         self.assertIn('Rang in ill before the class', self._chatter(booking))
 
+    def test_the_same_dialog_confirmed_twice_says_already_cancelled(self):
+        """B3-3: a double click, or a second tab left open on the dialog.
+
+        Refused and the credit goes back once, as before; the refusal now
+        says the booking is already cancelled rather than sending the
+        manager to "Cancel or Move", which is for a booked one.
+        """
+        start_balance = self._left()
+        booking, start = self._marked('no_show')
+        with common.freeze_time(start + AFTER):
+            action = self._as_manager(booking).action_open_cancel_with_reason()
+            wizard = self.env['fitness.booking.mark.wizard'].with_user(
+                self.manager).browse(action['res_id'])
+            wizard.reason = 'Rang in ill'
+            wizard.action_confirm()
+            self.assertEqual(booking.state, 'cancelled')
+            refusal = None
+            try:
+                wizard.action_confirm()
+            except UserError as exc:
+                refusal = str(exc)
+        self.assertEqual(refusal, 'This booking is already cancelled.')
+        self.assertEqual(self._left(), start_balance)
+
     def test_unticked_cancel_returns_nothing(self):
         start_balance = self._left()
         booking, start = self._marked('attended')
