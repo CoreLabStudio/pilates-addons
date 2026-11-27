@@ -5812,3 +5812,174 @@ msgstr "Només un gerent de l’estudi pot crear un alumne des de recepció."
 #: code:addons/fitness_portal/models/desk_contact.py:0
 msgid "Give the student a name or an email address."
 msgstr "Indica un nom o un email per a l'alumne."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"These contacts share an email address or phone\n"
+"                            number. That is often innocent - families share\n"
+"                            an address - so look at every one of them before\n"
+"                            doing anything."
+msgstr ""
+"Aquests contactes comparteixen un email o un telèfon. Sovint és innocent - les famílies comparteixen adreça -, així que mira cadascun abans de fer res."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"If it really is the same person, tick\n"
+"                            <b>I have checked these are the same person</b>\n"
+"                            and press <b>Merge</b>. Merge is offered only when\n"
+"                            there are exactly two contacts. The contact\n"
+"                            holding less history is removed and everything on\n"
+"                            it moves across. <b>This cannot be undone.</b> If\n"
+"                            you cannot see who the contacts are by name, do\n"
+"                            not merge."
+msgstr ""
+"Si de debò és la mateixa persona, marca <b>He comprovat que són la mateixa persona</b> i prem <b>Fusionar</b>. Fusionar només apareix quan hi ha exactament dos contactes. S'elimina el contacte amb menys historial i tot el que té passa a l'altre. <b>No es pot desfer.</b> Si no veus pel nom qui són els contactes, no els fusionis."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"To take the row off the list without merging,\n"
+"                            tick <b>Dealt with</b>. It changes no contact, and\n"
+"                            the nightly rebuild does not bring it back."
+msgstr ""
+"Per treure la fila de la llista sense fusionar, marca <b>Resolt</b>. No canvia cap contacte, i la revisió de cada nit no la torna a mostrar."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid "<b>What the reason means.</b>"
+msgstr "<b>Què vol dir cada motiu.</b>"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"<i>clear match</i>: nothing stops these being\n"
+"                                one contact. These are the rows worth your\n"
+"                                time."
+msgstr ""
+"<i>clear match</i>: res impedeix que siguin un sol contacte. Són les files que valen el teu temps."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"<i>the names do not match</i>: check they are\n"
+"                                not two different people sharing an\n"
+"                                address."
+msgstr ""
+"<i>the names do not match</i>: comprova que no són dues persones diferents que comparteixen adreça."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"<i>the phone numbers disagree</i>: a shared\n"
+"                                address with two numbers is usually two\n"
+"                                people."
+msgstr ""
+"<i>the phone numbers disagree</i>: una adreça compartida amb dos números sol ser de dues persones."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"<i>one of these has been charged</i>: real\n"
+"                                money is on one of them, so only a manager\n"
+"                                decides."
+msgstr ""
+"<i>one of these has been charged</i>: hi ha diners reals en un d'ells, així que només decideix un gestor."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"<i>two accounts on one address</i>: merging\n"
+"                                would take somebody's login with it. Close one\n"
+"                                account first."
+msgstr ""
+"<i>two accounts on one address</i>: fusionar s'emportaria l'accés d'algú. Tanca abans un dels comptes."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"<i>same phone number, different email\n"
+"                                addresses</i>: a number is not proof the way a\n"
+"                                verified address is."
+msgstr ""
+"<i>same phone number, different email addresses</i>: un número no és una prova com ho és un email verificat."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"<i>no login on any of them</i> or <i>neither\n"
+"                                contact holds any history</i>: tidying. Nobody\n"
+"                                is locked out of her own history."
+msgstr ""
+"<i>no login on any of them</i> o <i>neither contact holds any history</i>: neteja. Ningú es queda sense accés al seu propi historial."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_candidate_form
+msgid ""
+"<i>staff account</i> or <i>more than one\n"
+"                                possible match</i>: never joined\n"
+"                                automatically; a person must choose."
+msgstr ""
+"<i>staff account</i> o <i>more than one possible match</i>: mai s'uneixen automàticament; ho ha de triar una persona."
+
+#. module: fitness_portal
+#: model_terms:ir.actions.act_window,help:fitness_portal.action_fitness_duplicate_join_log
+msgid ""
+"Each row is one merge, made by the system or by a manager.\n"
+"                <i>Kept</i> is the contact that stayed, <i>Merged away</i>\n"
+"                the one removed and <i>Old id</i> its number, which old links\n"
+"                may still carry. <i>Bookings moved</i> and <i>Confirmed\n"
+"                orders moved</i> count what came across; zero is normal when\n"
+"                the removed contact held nothing."
+msgstr ""
+"Cada fila és una fusió, feta pel sistema o per un gestor. <i>Conservat</i> és el contacte que es va quedar, <i>Fusionat</i> el que es va eliminar i <i>Id antic</i> el seu número, que els enllaços antics encara poden portar. <i>Reserves mogudes</i> i <i>Comandes confirmades mogudes</i> compten el que va passar a l'altre; un zero és normal si el contacte eliminat no tenia res."
+
+#. module: fitness_portal
+#: model_terms:ir.actions.act_window,help:fitness_portal.action_fitness_duplicate_join_log
+msgid ""
+"You will need it the day somebody says her history has gone:\n"
+"                find her email here to see which contact it was merged into."
+msgstr ""
+"El necessitaràs el dia que algú digui que el seu historial ha desaparegut: busca aquí el seu email per veure amb quin contacte es va fusionar."
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_join_log_list
+msgid "Joins made automatically"
+msgstr "Unions fetes automàticament"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_join_log_list
+msgid "When"
+msgstr "Quan"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_join_log__survivor_id
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_join_log_list
+msgid "Kept"
+msgstr "Conservat"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_join_log_list
+msgid "Merged away"
+msgstr "Fusionat"
+
+#. module: fitness_portal
+#: model_terms:ir.ui.view,arch_db:fitness_portal.view_fitness_duplicate_join_log_list
+msgid "Old id"
+msgstr "Id antic"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_join_log__bookings_moved
+msgid "Bookings moved"
+msgstr "Reserves mogudes"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_join_log__orders_moved
+msgid "Confirmed orders moved"
+msgstr "Comandes confirmades mogudes"
+
+#. module: fitness_portal
+#: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_join_log__email
+msgid "Verified address"
+msgstr "Adreça verificada"
