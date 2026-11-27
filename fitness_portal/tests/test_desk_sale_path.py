@@ -218,6 +218,24 @@ class TestDeskSalePath(HttpCase):
         self.assertEqual(inv.sequence_number, (earlier.sequence_number or 0) + 1,
                          'a number was skipped between the last invoice and this one')
 
+    def test_a_desk_gift_keeps_nothing_to_invoice(self):
+        """B3-21 turns a paid membership that starts later into Fully
+        Invoiced. A gift is never paid, so it must keep "Nothing to
+        Invoice": the desk reads Fully Invoiced as "she paid". Checked as
+        sold, and again with its start moved into the future - the one case
+        B3-21 looks at - with the status recomputed."""
+        gift, _w = self._sell(self._contact(False, True)[0], 'free')
+        self.env.flush_all()
+        self.assertEqual(gift.invoice_status, 'no', 'a desk gift does not read Nothing to Invoice')
+        later = fields.Date.today() + timedelta(days=5)
+        gift.sudo().write({'start_date': later,
+                           'next_invoice_date': later + self.monthly.billing_period})
+        gift.order_line._compute_invoice_status()
+        gift.invalidate_recordset(['invoice_status'])
+        self.assertEqual(set(gift.order_line.mapped('invoice_status')), {'no'},
+                         'B3-21 marked a gift line as invoiced')
+        self.assertEqual(gift.invoice_status, 'no', 'a desk gift starting later reads as paid')
+
     # -- the contact ---------------------------------------------------------------
 
     def test_a_new_contact_is_created_with_its_email(self):
