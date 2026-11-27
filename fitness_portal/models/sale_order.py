@@ -598,6 +598,7 @@ class SaleOrder(models.Model):
             "[RENEWAL] %s renewed in cash by %s: invoice %s, next billing "
             "%s -> %s", order.name, self.env.user.login, invoice.name,
             before, order.next_invoice_date)
+        paid_up_to = order._fitness_paid_up_to()
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
@@ -605,16 +606,17 @@ class SaleOrder(models.Model):
                 'type': 'success',
                 'sticky': False,
                 'title': _("Membership renewed"),
-                # Her last paid day. next_invoice_date is the first day she
-                # has NOT paid for, so showing it said "paid up to 17 Nov"
-                # for a period that ends on the 16th.
+                # Her last paid day, from the same helper the Renewals list
+                # and the fee rule read, so the desk is told the day they
+                # show. next_invoice_date is the first day she has NOT paid
+                # for, so showing it said "paid up to 17 Nov" for a period
+                # that ends on the 16th.
                 'message': _(
                     "%(who)s is paid up to %(date)s. Invoice %(inv)s was "
                     "sent to her.",
                     who=order.partner_id.name,
-                    date=(format_date(self.env, order.next_invoice_date
-                                      - timedelta(days=1))
-                          if order.next_invoice_date else '-'),
+                    date=(format_date(self.env, paid_up_to)
+                          if paid_up_to else '-'),
                     inv=invoice.name),
                 'next': {'type': 'ir.actions.act_window_close'},
             },

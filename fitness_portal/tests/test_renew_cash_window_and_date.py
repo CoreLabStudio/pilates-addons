@@ -122,3 +122,21 @@ class TestRenewCashWindowAndDate(TransactionCase):
                       'the desk is not told her last paid day: %r' % message)
         self.assertNotIn('2026-12-01', message,
                          'the desk is told the first unpaid day: %r' % message)
+
+    def test_the_desk_is_told_the_day_the_renewals_list_shows(self):
+        # One definition of her last paid day: the message calls the shared
+        # _fitness_paid_up_to(), the Renewals list embeds its SQL twin. A
+        # second calculation here is how the desk and the list disagree.
+        so = self._month_one_paid()
+        with common.freeze_time(at(date(2026, 10, 28))):
+            result = so.with_user(self.manager).action_fitness_renew_cash()
+        so.invalidate_recordset(['next_invoice_date'])
+        self.env.flush_all()
+        row = self.env['fitness.renewal.report'].sudo().search(
+            [('order_ref', '=', so.name)])
+        self.assertEqual(len(row), 1, 'fixture: the membership is one Renewals row')
+        self.assertEqual(row.paid_up_to, so._fitness_paid_up_to(),
+                         'the Renewals list and the helper disagree')
+        self.assertIn('paid up to %s.' % format_date(self.env, row.paid_up_to),
+                      result['params']['message'],
+                      'the desk is not told the day the Renewals list shows')
