@@ -457,23 +457,15 @@ class FitnessStudentPortal(http.Controller):
         """The 30-day renewal rule, in her language, beside the registration card.
 
         Neither number is typed: the days are FEE_WINDOW_DAYS, the one the
-        fee rule and the Renewals list read, and the amount is the
-        registration product's own price - so a studio that changes either
-        changes this sentence too. With no active registration product
-        there is no fee to warn about, and nothing is shown.
+        fee rule and the Renewals list read, and the amount is
+        _registration_fee_amount(), the one the registration line above it
+        reads - so a studio that changes either changes this sentence too,
+        and the card cannot quote two prices. With no active registration
+        product there is no fee to warn about, and nothing is shown.
         """
-        matricula = request.env.ref('fitness_subscriptions.product_matricula',
-                                    raise_if_not_found=False)
-        matricula = matricula and matricula.sudo()
-        if not matricula or not matricula.active:
+        fee = self._registration_fee_amount()
+        if not fee:
             return ''
-        price = matricula.fitness_effective_price()
-        if float(price).is_integer():
-            amount = '%d' % price
-        else:
-            lang = request.env['res.lang']._lang_get(request.env.lang or 'en_US')
-            amount = lang.format('%.2f', price) if lang else '%.2f' % price
-        fee = '%s %s' % (amount, matricula.currency_id.symbol or '€')
         return request.env._(
             "Your membership ends on its last paid day. You have %(days)s days "
             "to renew without paying the registration fee again. After that, "
@@ -3678,29 +3670,43 @@ class FitnessStudentPortal(http.Controller):
                                   raise_if_not_found=False)
         return product.sudo() if product else product
 
+    def _registration_fee_amount(self):
+        """The registration fee as the Memberships card writes it: "39 €".
+
+        The one place the card gets the amount, for the registration line
+        and the 30-day sentence alike, so the two can never quote different
+        prices or write the same price two ways. The price is the one the
+        checkout charges (fitness_effective_price); the format is the
+        studio's in every language - the number, a space, the symbol -
+        with no decimals for whole euros and the language's own decimal
+        mark otherwise ("39,50 €" in es/ca, "39.50 €" in English).
+        Empty when there is no active registration product: there is no
+        fee to quote, and neither line is shown.
+        """
+        product = self._matricula_product()
+        if not product or not product.active:
+            return ''
+        price = product.fitness_effective_price()
+        if float(price).is_integer():
+            amount = '%d' % price
+        else:
+            lang = request.env['res.lang']._lang_get(request.env.lang or 'en_US')
+            amount = lang.format('%.2f', price) if lang else '%.2f' % price
+        symbol = (product.currency_id or request.env.company.currency_id).symbol or '€'
+        return '%s %s' % (amount, symbol)
+
     def _registration_label(self):
         """The registration line on the Memberships tab, at today's price.
 
         It used to be typed into the template as "Registration €39", so a
-        change of the fee's price in the app never reached the page. Read
-        from the registration product; empty when there is none, and the
-        line is then not shown. Whole euros have no decimals ("39 €"), the
-        way the studio writes them.
+        change of the fee's price in the app never reached the page. The
+        amount is _registration_fee_amount(), shared with the 30-day
+        sentence below it; empty when there is no active registration
+        product, and the line is then not shown.
         """
-        product = self._matricula_product()
-        if not product:
+        price = self._registration_fee_amount()
+        if not price:
             return ''
-        lang = request.env.lang or 'en_US'
-        cents = round(float(product.list_price or 0.0) * 100)
-        if cents % 100 == 0:
-            number = '%d' % (cents // 100)
-        else:
-            number = '%.2f' % (cents / 100.0)
-            if lang != 'en_US':
-                number = number.replace('.', ',')
-        symbol = (product.currency_id or request.env.company.currency_id).symbol or '€'
-        price = ('%s%s' % (symbol, number) if lang == 'en_US'
-                 else '%s %s' % (number, symbol))
         return request.env._(
             "Registration %(price)s — free with a 3-month membership or longer",
             price=price)
