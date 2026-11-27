@@ -59,8 +59,8 @@ msgstr "Membresia utilitzada"
 
 #. module: fitness_bookings
 #: model:ir.model.fields,field_description:fitness_bookings.field_fitness_booking__manager_override_timewindow
-msgid "Manager Override: Skip 24h Window"
-msgstr "Excepció de gestor: ometre finestra de 24 h"
+msgid "Manager Override: Skip the 7-day booking window"
+msgstr "Excepció de gestor: ometre la finestra de reserva de 7 dies"
 
 #. module: fitness_bookings
 #: model:ir.model.fields,field_description:fitness_bookings.field_fitness_booking__cancellation_date
@@ -1441,3 +1441,10 @@ msgstr "La reserva en línia es tanca %(minutes)s minuts abans que comenci la cl
 #: model_terms:ir.ui.view,arch_db:fitness_bookings.view_fitness_booking_form
 msgid "Cancel or Move"
 msgstr "Cancel·lar o moure"
+
+#. module: fitness_bookings
+#: model:ir.model.fields,help:fitness_bookings.field_fitness_booking__manager_override_timewindow
+msgid ""
+"Ticking this lets a manager book a class more than 7 days ahead, which is when booking normally opens. It does NOT bypass capacity, the weekly cap, discipline match, duplicates, overlaps, or the cancellation window."
+msgstr ""
+"Marcar això permet al gestor reservar una classe amb més de 7 dies d'antelació, que és quan s'obren les reserves. NO omet l'aforament, el límit setmanal, la coincidència de disciplina, els duplicats, els solapaments ni la finestra de cancel·lació."

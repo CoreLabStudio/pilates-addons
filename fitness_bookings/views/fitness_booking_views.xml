@@ -154,7 +154,9 @@
                         <field name="marked_by_id"/>
                         <field name="marked_date"/>
                     </group>
-                    <!-- Manager-only: bypass the 24h booking lead-time window.
+                    <!-- Manager-only: bypass the booking lead-time window
+                         (BOOKING_WINDOW_DAYS, seven days). About BOOKING, not
+                         cancelling, and nothing to do with credits.
                          Hidden from non-managers at the view layer and
                          ignored server-side if set by a non-manager. -->
                     <group string="Manager Options"
