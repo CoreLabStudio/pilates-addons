@@ -6361,3 +6361,12 @@ msgstr "Per què cal una persona"
 #: model:ir.model.fields,field_description:fitness_portal.field_fitness_duplicate_candidate__login_count
 msgid "With a login"
 msgstr "Amb usuari"
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/desk_contact.py:0
+#, python-format
+msgid ""
+"%(email)s is already the email of %(names)s. Pick one of them in Student instead of creating a new one."
+msgstr ""
+"%(email)s ja és l'email de %(names)s. Tria'n un a Alumne en lloc de crear-ne un de nou."

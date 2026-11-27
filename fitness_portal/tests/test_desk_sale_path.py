@@ -238,6 +238,27 @@ class TestDeskSalePath(HttpCase):
         with self.assertRaises(AccessError):
             self.env['res.partner'].with_user(self.manager).name_create('Other <%s>' % existing.email)
 
+    def test_an_email_shared_by_several_contacts_asks_her_to_pick_one_of_them(self):
+        # Two contacts already on the address: "Pick that contact" named one
+        # contact and listed two. The refusal names both and says to pick
+        # one of them; one contact on the address keeps the old sentence.
+        email = 'dp.shared.pick@example.invalid'
+        first = self.env['res.partner'].sudo().create({'name': 'DP Shared One', 'email': email})
+        second = self.env['res.partner'].sudo().create({'name': 'DP Shared Two', 'email': email})
+        Partner = self.env['res.partner'].with_user(self.manager).with_context(
+            fitness_desk_new_contact=True, lang='en_US')
+        with self.assertRaises(UserError) as caught:
+            Partner.name_create('Someone Else <%s>' % email)
+        message = str(caught.exception)
+        self.assertIn('Pick one of them in Student', message)
+        self.assertNotIn('Pick that contact', message)
+        self.assertIn(first.display_name, message)
+        self.assertIn(second.display_name, message)
+        second.active = False
+        with self.assertRaises(UserError) as caught:
+            Partner.name_create('Someone Else <%s>' % email)
+        self.assertIn('Pick that contact in Student', str(caught.exception))
+
     def test_a_manager_without_contact_creation_creates_a_student_and_nothing_else(self):
         self.assertFalse(self.manager.has_group('base.group_partner_manager'), 'fixture: she must lack the right')
         Partner = self.env['res.partner'].with_user(self.manager)
