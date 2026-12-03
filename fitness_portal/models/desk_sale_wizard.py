@@ -188,8 +188,12 @@ class FitnessDeskSaleWizard(models.TransientModel):
           owner decision Q6, and the reason this is not excluded from both.
         """
         self.ensure_one()
+        # Orders sell variants: a product whose variants are all archived
+        # cannot be sold, so it is not offered. Archived variants do not
+        # count here, and unarchiving one brings the product back.
         domain = ['|', ('fitness_is_package', '=', True),
-                       ('fitness_is_subscription_plan', '=', True)]
+                       ('fitness_is_subscription_plan', '=', True),
+                  ('product_variant_ids', 'any', [('active', '=', True)])]
         if self.payment_method == 'free':
             trials = self._trial_products()
             if trials:
@@ -232,6 +236,10 @@ class FitnessDeskSaleWizard(models.TransientModel):
                 "cannot be sold for cash - it is worth nothing. Switch "
                 "this to a Free credit to give it.",
                 name=product.display_name))
+        if not product.sudo().product_variant_ids:
+            raise UserError(_(
+                "%(pack)s has no sellable variant, so it cannot be sold.",
+                pack=product.display_name))
         raise UserError(_(
             "%(name)s cannot be sold at the desk.",
             name=product.display_name))

@@ -1554,6 +1554,9 @@ class FitnessStudentPortal(http.Controller):
         # about it, which is why two products with sale_ok=False were on sale
         # here until somebody tested buying one.
         domain = domain + [('fitness_is_courtesy', '=', False)]
+        # Orders sell variants, so a product whose variants are all archived
+        # has nothing to sell and no card. Archived variants do not count.
+        domain = domain + [('product_variant_ids', 'any', [('active', '=', True)])]
 
         # Smallest first, then up. Ordering by price alone shuffled the pack
         # sizes together - Barre came out 5, 2, 10, 4, 6 - so a student
