@@ -62,8 +62,8 @@ msgstr "Membresía usada"
 
 #. module: fitness_bookings
 #: model:ir.model.fields,field_description:fitness_bookings.field_fitness_booking__manager_override_timewindow
-msgid "Manager Override: Skip 24h Window"
-msgstr "Excepción de gestor: omitir ventana de 24 h"
+msgid "Manager Override: Skip the 7-day booking window"
+msgstr "Excepción de gestor: omitir la ventana de reserva de 7 días"
 
 #. module: fitness_bookings
 #: model:ir.model.fields,field_description:fitness_bookings.field_fitness_booking__cancellation_date
@@ -402,6 +402,8 @@ msgstr "Mensajes"
 
 #. module: fitness_bookings
 #: model_terms:ir.ui.view,arch_db:fitness_bookings.view_fitness_booking_reassign_wizard_form
+#. odoo-python
+#: code:addons/fitness_bookings/models/fitness_booking.py:0
 msgid "Cancel or move this student"
 msgstr "Cancelar o cambiar de clase"
 
@@ -1364,6 +1366,7 @@ msgstr "Mover"
 
 #. module: fitness_bookings
 #: model_terms:ir.ui.view,arch_db:fitness_bookings.view_fitness_booking_reassign_wizard_form
+#: model:ir.actions.act_window,name:fitness_bookings.action_fitness_booking_reassign
 msgid "Cancel or move students"
 msgstr "Cancelar o mover alumnos"
 
@@ -1427,3 +1430,15 @@ msgstr ""
 #, python-format
 msgid "Online booking closes %(minutes)s minutes before the class starts."
 msgstr "La reserva online se cierra %(minutes)s minutos antes de que empiece la clase."
+
+#. module: fitness_bookings
+#: model_terms:ir.ui.view,arch_db:fitness_bookings.view_fitness_booking_form
+msgid "Cancel or Move"
+msgstr "Cancelar o mover"
+
+#. module: fitness_bookings
+#: model:ir.model.fields,help:fitness_bookings.field_fitness_booking__manager_override_timewindow
+msgid ""
+"Ticking this lets a manager book a class more than 7 days ahead, which is when booking normally opens. It does NOT bypass capacity, the weekly cap, discipline match, duplicates, overlaps, or the cancellation window."
+msgstr ""
+"Marcar esto permite al gestor reservar una clase con más de 7 días de antelación, que es cuando se abren las reservas. NO omite el aforo, el límite semanal, la coincidencia de disciplina, los duplicados, los solapamientos ni la ventana de cancelación."

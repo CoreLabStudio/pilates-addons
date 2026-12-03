@@ -54,6 +54,7 @@ msgstr "Tres classes de Reformer cada setmana, en els teus propis dies i horaris
 
 #. module: fitness_subscriptions
 #: model:ir.ui.menu,name:fitness_subscriptions.menu_fitness_membership_balances
+#: model:ir.actions.act_window,name:fitness_subscriptions.action_fitness_membership_balances
 msgid "Membership Balances"
 msgstr "Saldos de membresia"
 
@@ -362,3 +363,17 @@ msgstr "Has arribat al teu límit setmanal de %(n)s classes. La teva quota es re
 #, python-format
 msgid "No active subscription or package covers this class type. Contact the studio if you think this is an error."
 msgstr "Cap subscripció ni bo actiu cobreix aquest tipus de classe. Contacta amb l'estudi si creus que és un error."
+
+#. module: fitness_subscriptions
+#: model_terms:ir.actions.act_window,help:fitness_subscriptions.action_fitness_membership_balances
+msgid ""
+"Active subscriptions with their weekly usage and floating credits appear "
+"here."
+msgstr ""
+"Aquí apareixen les membresies actives amb el seu ús setmanal i els seus "
+"crèdits flexibles."
+
+#. module: fitness_subscriptions
+#: model_terms:ir.actions.act_window,help:fitness_subscriptions.action_fitness_membership_balances
+msgid "No active memberships yet"
+msgstr "Encara no hi ha membresies actives"

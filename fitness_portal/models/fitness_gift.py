@@ -259,6 +259,10 @@ class FitnessGiftWizard(models.TransientModel):
         vals = {
             'partner_id': self.student_id.id,
             'fitness_payment_method': 'free',
+            # The field "Free classes given" reads its Reason from. The desk
+            # has always written it; the gift dialog only put the reason in
+            # the chatter, so every gift was listed with an empty Reason.
+            'fitness_free_reason': (self.reason or '').strip(),
         }
         if plan:
             vals['plan_id'] = plan.id

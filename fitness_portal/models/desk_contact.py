@@ -59,6 +59,14 @@ class ResPartnerDeskContact(models.Model):
         if not name and not email:
             raise UserError(_("Give the student a name or an email address."))
         same = self._fitness_active_contacts_with_email(email)
+        if len(same) > 1:
+            # "Pick that contact" names one contact; here there are several,
+            # and she has to choose. The single-contact sentence below keeps
+            # its wording, and so its translation.
+            raise UserError(_(
+                "%(email)s is already the email of %(names)s. Pick one of "
+                "them in Student instead of creating a new one.",
+                email=email, names=', '.join(same.mapped('display_name'))))
         if same:
             raise UserError(_(
                 "%(email)s is already the email of %(names)s. Pick that "

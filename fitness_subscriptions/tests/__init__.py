@@ -9,3 +9,4 @@ from . import test_makeup_studio_cancel
 from . import test_spendable_engine
 from . import test_cancel_with_reason_credit_types
 from . import test_manager_books_by_hand
+from . import test_future_start_invoice_status

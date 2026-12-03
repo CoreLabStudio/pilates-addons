@@ -218,6 +218,24 @@ class TestDeskSalePath(HttpCase):
         self.assertEqual(inv.sequence_number, (earlier.sequence_number or 0) + 1,
                          'a number was skipped between the last invoice and this one')
 
+    def test_a_desk_gift_keeps_nothing_to_invoice(self):
+        """B3-21 turns a paid membership that starts later into Fully
+        Invoiced. A gift is never paid, so it must keep "Nothing to
+        Invoice": the desk reads Fully Invoiced as "she paid". Checked as
+        sold, and again with its start moved into the future - the one case
+        B3-21 looks at - with the status recomputed."""
+        gift, _w = self._sell(self._contact(False, True)[0], 'free')
+        self.env.flush_all()
+        self.assertEqual(gift.invoice_status, 'no', 'a desk gift does not read Nothing to Invoice')
+        later = fields.Date.today() + timedelta(days=5)
+        gift.sudo().write({'start_date': later,
+                           'next_invoice_date': later + self.monthly.billing_period})
+        gift.order_line._compute_invoice_status()
+        gift.invalidate_recordset(['invoice_status'])
+        self.assertEqual(set(gift.order_line.mapped('invoice_status')), {'no'},
+                         'B3-21 marked a gift line as invoiced')
+        self.assertEqual(gift.invoice_status, 'no', 'a desk gift starting later reads as paid')
+
     # -- the contact ---------------------------------------------------------------
 
     def test_a_new_contact_is_created_with_its_email(self):
@@ -237,6 +255,27 @@ class TestDeskSalePath(HttpCase):
         # contact at all.
         with self.assertRaises(AccessError):
             self.env['res.partner'].with_user(self.manager).name_create('Other <%s>' % existing.email)
+
+    def test_an_email_shared_by_several_contacts_asks_her_to_pick_one_of_them(self):
+        # Two contacts already on the address: "Pick that contact" named one
+        # contact and listed two. The refusal names both and says to pick
+        # one of them; one contact on the address keeps the old sentence.
+        email = 'dp.shared.pick@example.invalid'
+        first = self.env['res.partner'].sudo().create({'name': 'DP Shared One', 'email': email})
+        second = self.env['res.partner'].sudo().create({'name': 'DP Shared Two', 'email': email})
+        Partner = self.env['res.partner'].with_user(self.manager).with_context(
+            fitness_desk_new_contact=True, lang='en_US')
+        with self.assertRaises(UserError) as caught:
+            Partner.name_create('Someone Else <%s>' % email)
+        message = str(caught.exception)
+        self.assertIn('Pick one of them in Student', message)
+        self.assertNotIn('Pick that contact', message)
+        self.assertIn(first.display_name, message)
+        self.assertIn(second.display_name, message)
+        second.active = False
+        with self.assertRaises(UserError) as caught:
+            Partner.name_create('Someone Else <%s>' % email)
+        self.assertIn('Pick that contact in Student', str(caught.exception))
 
     def test_a_manager_without_contact_creation_creates_a_student_and_nothing_else(self):
         self.assertFalse(self.manager.has_group('base.group_partner_manager'), 'fixture: she must lack the right')

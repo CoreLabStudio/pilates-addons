@@ -48,6 +48,35 @@
                                      any marked (archived)."/>
                 </header>
                 <sheet>
+                    <!-- What to do with a row, on the screen where it is
+                         decided and where the Merge button is. The list's
+                         own help (the action's) shows only when the list is
+                         empty, and Odoo 19 refuses a <div> in a list arch,
+                         so this form is the one place a manager with rows
+                         in front of her is sure to read it. -->
+                    <div class="alert alert-info" role="alert">
+                        <p>
+                            These contacts share an email address or phone
+                            number. That is often innocent - families share
+                            an address - so look at every one of them before
+                            doing anything.
+                        </p>
+                        <p>
+                            If it really is the same person, tick
+                            <b>I have checked these are the same person</b>
+                            and press <b>Merge</b>. Merge is offered only when
+                            there are exactly two contacts. The contact
+                            holding less history is removed and everything on
+                            it moves across. <b>This cannot be undone.</b> If
+                            you cannot see who the contacts are by name, do
+                            not merge.
+                        </p>
+                        <p class="mb-0">
+                            To take the row off the list without merging,
+                            tick <b>Dealt with</b>. It changes no contact, and
+                            the nightly rebuild does not bring it back.
+                        </p>
+                    </div>
                     <!-- Archived contacts carry no tag, so without this the
                          screen shows a count with fewer names than it, and a
                          merge gets decided half-blind. -->
@@ -77,6 +106,39 @@
                         <field name="booking_count" readonly="1"/>
                         <field name="order_count" readonly="1"/>
                     </group>
+                    <!-- The reason is written by the nightly scan, in English,
+                         in every language; this says what each one means. -->
+                    <div class="text-muted small">
+                        <p class="mb-1">
+                            <b>What the reason means.</b>
+                        </p>
+                        <ul class="mb-2">
+                            <li><i>clear match</i>: nothing stops these being
+                                one contact. These are the rows worth your
+                                time.</li>
+                            <li><i>the names do not match</i>: check they are
+                                not two different people sharing an
+                                address.</li>
+                            <li><i>the phone numbers disagree</i>: a shared
+                                address with two numbers is usually two
+                                people.</li>
+                            <li><i>one of these has been charged</i>: real
+                                money is on one of them, so only a manager
+                                decides.</li>
+                            <li><i>two accounts on one address</i>: merging
+                                would take somebody's login with it. Close one
+                                account first.</li>
+                            <li><i>same phone number, different email
+                                addresses</i>: a number is not proof the way a
+                                verified address is.</li>
+                            <li><i>no login on any of them</i> or <i>neither
+                                contact holds any history</i>: tidying. Nobody
+                                is locked out of her own history.</li>
+                            <li><i>staff account</i> or <i>more than one
+                                possible match</i>: never joined
+                                automatically; a person must choose.</li>
+                        </ul>
+                    </div>
                     <group>
                         <!-- The tick Merge refuses to run without. It is
                              the record that a person looked, which is the
@@ -158,6 +220,18 @@
                 Every automatic join is written here before it happens,
                 because the merge deletes the other contact and there is
                 no way back afterwards.
+            </p>
+            <p>
+                Each row is one merge, made by the system or by a manager.
+                <i>Kept</i> is the contact that stayed, <i>Merged away</i>
+                the one removed and <i>Old id</i> its number, which old links
+                may still carry. <i>Bookings moved</i> and <i>Confirmed
+                orders moved</i> count what came across; zero is normal when
+                the removed contact held nothing.
+            </p>
+            <p>
+                You will need it the day somebody says her history has gone:
+                find her email here to see which contact it was merged into.
             </p>
         </field>
     </record>

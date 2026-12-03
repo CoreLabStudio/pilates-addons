@@ -112,7 +112,15 @@ FREE_CREDIT_SQL = """
         COALESCE(sol.fitness_class_type, pt.fitness_class_type)
                                                     AS discipline,
         pt.fitness_session_type                     AS session_type,
-        sol.fitness_validity_end_date               AS expires_on,
+        -- A membership's last day is her last paid day, from the same
+        -- rule the card's "Valid until" and the Renewals list read
+        -- (_fitness_paid_up_to_sql, put in by init). A pack keeps its
+        -- line's validity date.
+        CASE
+            WHEN COALESCE(pt.fitness_is_subscription_plan, false)
+                THEN __PAID_UP_TO__
+            ELSE sol.fitness_validity_end_date
+        END                                         AS expires_on,
         COALESCE(sol.fitness_original_class_count, 0)
                                                     AS credits_given,
         COALESCE(sol.fitness_remaining_classes, 0)  AS credits_left,
@@ -145,6 +153,7 @@ FREE_CREDIT_SQL = """
     JOIN sale_order so ON so.id = sol.order_id
     JOIN product_product pp ON pp.id = sol.product_id
     JOIN product_template pt ON pt.id = pp.product_tmpl_id
+    LEFT JOIN sale_subscription_plan ssp ON ssp.id = so.plan_id
     WHERE so.fitness_payment_method = 'free'
       AND so.state IN ('sale', 'done')
       AND (COALESCE(pt.fitness_is_package, false)
@@ -282,9 +291,10 @@ class FitnessFreeCreditReport(models.Model):
         tools.drop_view_if_exists(self.env.cr, self._table)
         # The table name is this class's own constant; the one value that
         # varies is passed as a parameter rather than %-formatted in.
+        paid_up_to = self.env['sale.order']._fitness_paid_up_to_sql('so', 'ssp')
         self.env.cr.execute(
             'CREATE OR REPLACE VIEW %s AS (%s)'
-            % (self._table, FREE_CREDIT_SQL),
+            % (self._table, FREE_CREDIT_SQL.replace('__PAID_UP_TO__', paid_up_to)),
             (ACTIVE_SUBSCRIPTION_STATE,))
         _logger.info("[FREE CREDITS] view %s (re)created", self._table)
 

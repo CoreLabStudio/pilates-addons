@@ -142,21 +142,29 @@ class FitnessBooking(models.Model):
     )
 
     # ─── Manager override: booking lead-time window ────────────────────────────
-    # Allows a manager to book a class >24h ahead (e.g. for a student who
-    # calls in advance).  Grants NO exemption from any other check — capacity,
-    # weekly cap, discipline-match, duplicate, overlap, and the ≤2h cancellation
-    # rule are all unaffected.
+    # Allows a manager to book a class further ahead than booking normally
+    # opens (e.g. for a student who calls in advance). Grants NO exemption
+    # from any other check - capacity, weekly cap, discipline match,
+    # duplicate, overlap and the cancellation window are all unaffected.
+    #
+    # The label said "24h" long after the window became BOOKING_WINDOW_DAYS
+    # days, and it sits on the same form as the cancel buttons, so it read as
+    # a cancellation override. It is read in one place only,
+    # _validate_new_booking() at create(). The number in the label and the
+    # help is the constant's, and a test asserts the two agree.
     #
     # field groups= hides it from the UI for non-managers.
     # Server-side: _validate_new_booking() re-checks has_group() before honouring
     # the value, so a non-manager who force-sends the field via API is still blocked.
     manager_override_timewindow = fields.Boolean(
-        "Manager Override: Skip 24h Window",
+        "Manager Override: Skip the %d-day booking window" % BOOKING_WINDOW_DAYS,
         default=False,
         groups="fitness_core.group_fitness_manager",
-        help="Ticking this allows a manager to book a class more than 24 hours in "
-             "advance. Does NOT bypass capacity, weekly cap, discipline-match, "
-             "duplicate, overlap, or the 2-hour cancellation rule.",
+        help="Ticking this lets a manager book a class more than %d days "
+             "ahead, which is when booking normally opens. It does NOT "
+             "bypass capacity, the weekly cap, discipline match, "
+             "duplicates, overlaps, or the cancellation window."
+             % BOOKING_WINDOW_DAYS,
     )
 
     # ─── Cancellation ─────────────────────────────────────────────────────────
@@ -1208,6 +1216,12 @@ class FitnessBooking(models.Model):
         self.ensure_one()
         self._assert_may_correct_mark()
         reason = self._require_reason(reason)
+        # The same dialog confirmed twice (a double click, or a second tab
+        # left open) reaches here with the booking already cancelled. It is
+        # refused either way and the credit went back once; this only says
+        # what actually happened instead of "a booked one uses Cancel or Move".
+        if self.state == 'cancelled':
+            raise UserError(self.env._("This booking is already cancelled."))
         if self.state not in ('attended', 'no_show'):
             raise UserError(self.env._(
                 "Only a booking marked Attended or No-show is cancelled "
