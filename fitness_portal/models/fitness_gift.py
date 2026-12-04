@@ -162,8 +162,14 @@ class FitnessGiftWizard(models.TransientModel):
             else:
                 wiz.available_product_ids = False
                 continue
+            # Only products with an active variant: a gift is an order, and
+            # an order cannot be made of a product whose variants are all
+            # archived.
             wiz.available_product_ids = self.env['product.template'].search(
-                domain + [('sale_ok', '=', True)], order='name')
+                domain + [('sale_ok', '=', True),
+                          ('product_variant_ids', 'any',
+                           [('active', '=', True)])],
+                order='name')
 
     @api.depends('calendar_event_id')
     def _compute_seats_label(self):
@@ -322,6 +328,13 @@ class FitnessGiftWizard(models.TransientModel):
         product = self.product_id
         if not product:
             raise UserError(self.env._("Choose what to give."))
+        # Sent anyway (a form opened before the archive, or RPC): the order
+        # line would have no product and the database refuses it with an
+        # error. The desk's refusal instead, word for word.
+        if not product.sudo().product_variant_ids:
+            raise UserError(self.env._(
+                "%(pack)s has no sellable variant, so it cannot be sold.",
+                pack=product.display_name))
         plan = self.plan_id if self.gift_type == 'membership' else None
         if self.gift_type == 'membership' and not plan:
             raise UserError(self.env._(

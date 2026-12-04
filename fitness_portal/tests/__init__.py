@@ -100,3 +100,4 @@ from . import test_gift_reason_in_report
 from . import test_renew_cash_window_and_date
 from . import test_dashboard_dates_in_language
 from . import test_registration_price_from_product
+from . import test_listing_needs_active_variant
