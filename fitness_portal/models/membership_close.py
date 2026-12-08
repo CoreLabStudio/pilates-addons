@@ -90,13 +90,16 @@ class SaleOrderClose(models.Model):
                 and s.next_invoice_date + timedelta(days=grace) <= today)))
 
     def _fitness_same_plan_orders(self):
-        """Her other orders for this plan's product, made after this one."""
+        """Her other orders for this plan's product, or for the plan it is
+        renewed on, made after this one."""
         self.ensure_one()
         tmpl = self.fitness_subscription_product_id.product_tmpl_id
+        if tmpl:
+            tmpl |= tmpl._fitness_renews_as()
         return self.env['sale.order'].sudo().search([
             ('partner_id', '=', self.partner_id.id),
             ('id', '>', self.id),
-            ('order_line.product_id.product_tmpl_id', '=', tmpl.id),
+            ('order_line.product_id.product_tmpl_id', 'in', tmpl.ids),
         ])
 
     def _fitness_paid_successor(self):
@@ -246,7 +249,8 @@ class SaleOrderCashPlanEnded(models.Model):
                 ('partner_id', '=', order.partner_id.id),
                 ('is_subscription', '=', True),
                 ('id', '!=', order._origin.id or 0),
-                ('order_line.product_id.product_tmpl_id', '=', tmpls.id),
+                ('order_line.product_id.product_tmpl_id', 'in',
+                 tmpls._fitness_held_as().ids),
                 ('subscription_state', 'in', ('3_progress', '4_paused', '6_churn')),
             ])
             if mine.filtered(lambda s: s.subscription_state != '6_churn'):

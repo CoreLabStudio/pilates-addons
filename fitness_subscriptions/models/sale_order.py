@@ -689,7 +689,9 @@ class SaleOrder(models.Model):
         """
         self.ensure_one()
         booked, errors = self._fitness_place_slots(future_only=future_only)
-        if errors:
+        # A renewal carrying her hours over is paid for at the desk: one full
+        # class must not undo it. The caller names what was left out.
+        if errors and not self.env.context.get('_fitness_hours_carried'):
             raise ValidationError(
                 f"[CLASE FIJA] {self.name}: auto-placement failed for "
                 f"{len(errors)} slot/event(s) "

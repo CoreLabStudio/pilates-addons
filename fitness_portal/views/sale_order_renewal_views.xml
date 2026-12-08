@@ -31,7 +31,7 @@
                                    or subscription_state not in ('3_progress', '6_churn')
                                    or not fitness_subscription_product_id
                                    or not fitness_renew_cash_open"
-                        confirm="Take the next period's payment in cash? The student will be invoiced and emailed."/>
+                        confirm="Take the next period's payment in cash, at the plan's price today? The student will be invoiced and emailed."/>
             </xpath>
         </field>
     </record>

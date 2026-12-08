@@ -22,6 +22,55 @@ from odoo.addons.fitness_core.models.studio_time import studio_today
 RENEWAL_WINDOW_PARAM = 'fitness.renewal_window_days'
 RENEWAL_WINDOW_DEFAULT = 3
 
+# What makes two plans the same membership: the classes it gives.
+SAME_CLASSES = (
+    'fitness_class_type', 'fitness_session_type', 'fitness_secondary_class_type',
+    'weekly_class_allowance', 'fitness_secondary_weekly_allowance',
+    'is_unlimited', 'fitness_is_clase_fija')
+
+
+class ProductTemplateRenewal(models.Model):
+    _inherit = 'product.template'
+
+    def _fitness_plan_on_sale(self):
+        self.ensure_one()
+        return bool(self.active and self.sale_ok
+                    and self.product_variant_ids.filtered('active'))
+
+    def _fitness_renews_as(self):
+        """The plan a membership of this one is renewed on.
+
+        Itself while it is on sale. A plan taken off sale - the opening
+        promo of "1 Barre + 1 Reformer" - is renewed on the one plan on sale
+        that gives the same classes. None, or more than one, and it stays
+        itself: the private plans, priced per client and never sold in the
+        shop, have no such plan.
+        """
+        self.ensure_one()
+        plan = self.sudo()
+        if (not plan.fitness_is_subscription_plan or plan.fitness_is_courtesy
+                or plan._fitness_plan_on_sale()):
+            return self
+        same = plan.with_context(active_test=True).search(
+            [('fitness_is_subscription_plan', '=', True), ('sale_ok', '=', True),
+             ('fitness_is_courtesy', '=', False), ('id', '!=', plan.id)]
+            + [(f, '=', plan[f]) for f in SAME_CLASSES]
+        ).filtered(lambda p: p._fitness_plan_on_sale())
+        return self.browse(same.id) if len(same) == 1 else self
+
+    def _fitness_held_as(self):
+        """This plan and the ones off sale that are renewed on it."""
+        self.ensure_one()
+        plan = self.sudo()
+        if not plan.fitness_is_subscription_plan or not plan._fitness_plan_on_sale():
+            return self
+        retired = plan.with_context(active_test=False).search(
+            [('fitness_is_subscription_plan', '=', True), ('id', '!=', plan.id),
+             '|', ('sale_ok', '=', False), ('active', '=', False)]
+            + [(f, '=', plan[f]) for f in SAME_CLASSES]
+        ).filtered(lambda p: p._fitness_renews_as().id == plan.id)
+        return self | self.browse(retired.ids)
+
 
 class SaleOrderRenewal(models.Model):
     _inherit = 'sale.order'
@@ -53,6 +102,25 @@ class SaleOrderRenewal(models.Model):
             return bool(opens) and today >= opens
         return self.subscription_state in ('6_churn',)
 
+
+    def _fitness_carry_hours_from(self, old):
+        """Put the weekly hours of `old` on this draft, its renewal.
+
+        Before it is confirmed, so that the member is not asked to choose
+        hours she already has. Copied: the old membership keeps its own. Her
+        own weekly allowance comes with them - it is what the number of hours
+        is checked against.
+        """
+        self.ensure_one()
+        hours = old.fitness_clase_fija_ids.filtered('active')
+        if not hours or not self.fitness_is_clase_fija:
+            return
+        self.fitness_weekly_allowance_override = old.fitness_weekly_allowance_override
+        self.env['fitness.clase.fija'].create([{
+            'subscription_id': self.id,
+            'sequence': h.sequence,
+            'calendar_event_id': h.calendar_event_id.id,
+        } for h in hours])
 
     def action_confirm(self):
         """A renewal continues from the old plan's end, and the old plan stops there.
@@ -121,7 +189,9 @@ class ResPartnerRenewal(models.Model):
             subs = SO.search([
                 ('partner_id', '=', self.id),
                 ('is_subscription', '=', True),
-                ('order_line.product_id.product_tmpl_id', '=', product_tmpl.id),
+                # A plan off sale that is renewed on this one is this one.
+                ('order_line.product_id.product_tmpl_id', 'in',
+                 product_tmpl._fitness_held_as().ids),
                 ('subscription_state', 'in', ('3_progress', '4_paused', '6_churn')),
             ])
             # Paused is held: it is hers, and buying it again would give her

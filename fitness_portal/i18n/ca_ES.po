@@ -4295,6 +4295,26 @@ msgstr "Membresia renovada"
 #. module: fitness_portal
 #. odoo-python
 #: code:addons/fitness_portal/models/sale_order.py:0
+msgid ""
+"%(who)s renews on %(plan)s, %(new)s, from %(start)s: %(amount)s taken in "
+"cash. Invoice %(inv)s was sent to her."
+msgstr ""
+"%(who)s renova amb %(plan)s, %(new)s, des del %(start)s: %(amount)s "
+"cobrats en efectiu. Se li ha enviat la factura %(inv)s."
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/sale_order.py:0
+msgid ""
+"%(count)s class(es) of her weekly hours could not be booked; they are listed "
+"on %(new)s."
+msgstr ""
+"No s'han pogut reservar %(count)s classe(s) del seu horari setmanal; "
+"estan indicades a %(new)s."
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/sale_order.py:0
 msgid "Membership renewed on a new plan"
 msgstr "Membresia renovada amb un pla nou"
 
@@ -6303,11 +6323,11 @@ msgstr "Llista d'alumnes"
 #. module: fitness_portal
 #: model_terms:ir.ui.view,arch_db:fitness_portal.view_sale_order_form_fitness_renewal
 msgid ""
-"Take the next period's payment in cash? The student will be invoiced and "
-"emailed."
+"Take the next period's payment in cash, at the plan's price today? The "
+"student will be invoiced and emailed."
 msgstr ""
-"Vols cobrar en efectiu el proper període? L'alumna rebrà la factura per "
-"correu."
+"Vols cobrar en efectiu el proper període, al preu actual del pla? "
+"L'alumna rebrà la factura per correu."
 
 #. module: fitness_portal
 #: model_terms:ir.actions.act_window,help:fitness_portal.action_fitness_duplicate_candidate

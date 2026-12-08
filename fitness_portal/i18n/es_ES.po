@@ -4294,6 +4294,26 @@ msgstr "Membresía renovada"
 #. module: fitness_portal
 #. odoo-python
 #: code:addons/fitness_portal/models/sale_order.py:0
+msgid ""
+"%(who)s renews on %(plan)s, %(new)s, from %(start)s: %(amount)s taken in "
+"cash. Invoice %(inv)s was sent to her."
+msgstr ""
+"%(who)s renueva con %(plan)s, %(new)s, desde el %(start)s: %(amount)s "
+"cobrados en efectivo. Se le ha enviado la factura %(inv)s."
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/sale_order.py:0
+msgid ""
+"%(count)s class(es) of her weekly hours could not be booked; they are listed "
+"on %(new)s."
+msgstr ""
+"No se han podido reservar %(count)s clase(s) de su horario semanal; están "
+"indicadas en %(new)s."
+
+#. module: fitness_portal
+#. odoo-python
+#: code:addons/fitness_portal/models/sale_order.py:0
 msgid "Membership renewed on a new plan"
 msgstr "Membresía renovada con un plan nuevo"
 
@@ -6306,11 +6326,11 @@ msgstr "Lista de alumnas"
 #. module: fitness_portal
 #: model_terms:ir.ui.view,arch_db:fitness_portal.view_sale_order_form_fitness_renewal
 msgid ""
-"Take the next period's payment in cash? The student will be invoiced and "
-"emailed."
+"Take the next period's payment in cash, at the plan's price today? The "
+"student will be invoiced and emailed."
 msgstr ""
-"¿Cobrar en efectivo el próximo periodo? La alumna recibirá la factura por "
-"correo."
+"¿Cobrar en efectivo el próximo periodo, al precio actual del plan? La "
+"alumna recibirá la factura por correo."
 
 #. module: fitness_portal
 #: model_terms:ir.actions.act_window,help:fitness_portal.action_fitness_duplicate_candidate

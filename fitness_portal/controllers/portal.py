@@ -2000,7 +2000,8 @@ class FitnessStudentPortal(http.Controller):
                 ('partner_id', '=', partner.id),
                 ('is_subscription', '=', True),
                 ('subscription_state', '=', '3_progress'),
-                ('order_line.product_id.product_tmpl_id', '=', product.id),
+                ('order_line.product_id.product_tmpl_id', 'in',
+                 product._fitness_held_as().ids),
             ], limit=1)
             if active_sub:
                 raw_date = active_sub.start_date or active_sub.date_order
@@ -2266,6 +2267,11 @@ class FitnessStudentPortal(http.Controller):
         if not product.exists() or not product.active or not self._is_buyable(product):
             return request.redirect('/my/packages')
         if not product.sale_ok:
+            # Her plan is off sale: she renews it on the plan that took its
+            # place, so Renew on its own page leads there.
+            onto = product._fitness_renews_as()
+            if onto != product and partner._fitness_renewal_state(product)['state'] != 'none':
+                return request.redirect('/my/packages/%d/checkout' % onto.id)
             return request.redirect('/my/packages')
         # The same rule the card and the product page apply, applied here too.
         # Both of those already refuse a trial this student has taken, but

@@ -1,8 +1,11 @@
 import logging
 from datetime import timedelta
 
+from markupsafe import Markup
+
 from odoo import api, models, fields, _
 from odoo.tools import format_date
+from odoo.tools.misc import formatLang
 from odoo.exceptions import AccessError, UserError
 
 from odoo.addons.fitness_core.models.studio_lang import recipient_lang
@@ -484,7 +487,13 @@ class SaleOrder(models.Model):
                     and order._fitness_renewable_now())
 
     def action_fitness_renew_cash(self, new_plan=None):
-        """Take the next period's money in cash, on the plan she is already on.
+        """Take the next period's money in cash, at the plan's price today.
+
+        While that is the price she already pays, the membership is renewed
+        in place, as below. When it is not - the plan was repriced, or taken
+        off sale and is renewed on another - a new order carries her on from
+        the day this one ends, as when she renews in the app: the line here
+        would bill the old price under the old name.
 
         Odoo renews a subscription by invoicing its next period and moving
         next_invoice_date forward; _create_recurring_invoice() is that
@@ -543,6 +552,8 @@ class SaleOrder(models.Model):
 
         if new_plan and new_plan.id != order.plan_id.id:
             return order._fitness_renew_cash_on_a_new_plan(new_plan)
+        if order._fitness_renews_on_a_new_order():
+            return order._fitness_renew_cash_on_a_new_order()
 
         before = order.next_invoice_date
         # NOT _create_recurring_invoice(). That is the cron's machinery, and
@@ -623,6 +634,95 @@ class SaleOrder(models.Model):
         }
 
 
+    def _fitness_renews_on_a_new_order(self):
+        """Is the plan sold at another price today, or as another plan?
+
+        No for a plan with no price of its own (the private ones, agreed per
+        client), for a free membership, and for one never billed: its first
+        period is what she agreed to pay.
+        """
+        self.ensure_one()
+        plan = self.fitness_subscription_product_id.product_tmpl_id
+        onto = plan._fitness_renews_as() if plan else plan
+        if (not onto or not onto._fitness_plan_on_sale()
+                or self._fitness_is_free_membership()
+                or not self.start_date or not self.next_invoice_date
+                or self.next_invoice_date <= self.start_date):
+            return False
+        if onto != plan:
+            return True
+        lines = self.order_line.filtered(
+            lambda l: l.product_id.product_tmpl_id == plan)
+        today = onto.fitness_effective_price() * onto.fitness_plan_months(self.plan_id)
+        # Either way of writing it: the shop puts the price on the line, the
+        # desk the price_unit that totals it (fitness_price_unit_for_gross).
+        unit = sum(l.price_unit * l.product_uom_qty * (1 - l.discount / 100.0)
+                   for l in lines)
+        return (self.currency_id.compare_amounts(unit, today) != 0
+                and self.currency_id.compare_amounts(
+                    sum(lines.mapped('price_total')), today) != 0)
+
+    def _fitness_new_order_in_cash(self, plan, carry_hours=False):
+        """Carry this membership on with a new order, paid in cash.
+
+        Built as the shop builds hers, on the plan it is renewed on. Its
+        dates are action_confirm's: from the old end while the old one runs.
+        """
+        self.ensure_one()
+        product = self.fitness_subscription_product_id.product_tmpl_id._fitness_renews_as()
+        order = self.env['sale.order'].sudo().with_context(
+            _fitness_hours_carried=carry_hours).create({
+                'partner_id': self.partner_id.id,
+                'plan_id': plan.id,
+                'fitness_payment_method': 'cash',
+            })
+        # Plan first, then the lines - never together (see above).
+        order.flush_recordset()
+        lines = product.sudo().fitness_order_line_vals(
+            self.partner_id, plan=plan,
+            period_price=product.fitness_effective_price())
+        order.write({'order_line': [(0, 0, v) for v in lines]})
+        if carry_hours:
+            order._fitness_carry_hours_from(self)
+        order.action_confirm()
+        return order, order._fitness_take_first_period_in_cash()
+
+    def _fitness_renew_cash_on_a_new_order(self):
+        """Renew at today's price: see action_fitness_renew_cash."""
+        self.ensure_one()
+        self = self.sudo()
+        order, invoice = self._fitness_new_order_in_cash(self.plan_id, carry_hours=True)
+        # What fitted was booked on the way; ask once more for what did not.
+        _booked, unplaced = order._fitness_place_slots()
+        message = _(
+            "%(who)s renews on %(plan)s, %(new)s, from %(start)s: %(amount)s "
+            "taken in cash. Invoice %(inv)s was sent to her.",
+            who=self.partner_id.name, plan=order.fitness_subscription_product_id.name,
+            new=order.name, start=format_date(self.env, order.start_date),
+            amount=formatLang(self.env, invoice.amount_total, currency_obj=invoice.currency_id),
+            inv=invoice.name)
+        if unplaced:
+            message += ' ' + _(
+                "%(count)s class(es) of her weekly hours could not be booked; "
+                "they are listed on %(new)s.", count=len(unplaced), new=order.name)
+            order.message_post(body=Markup('<br/>').join(unplaced),
+                               subtype_xmlid='mail.mt_note')
+        _logger.info(
+            "[RENEWAL] %s renewed in cash as %s by %s from %s (invoice %s, %d unplaced)",
+            self.name, order.name, self.env.user.login, order.start_date,
+            invoice.name, len(unplaced))
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'type': 'warning' if unplaced else 'success',
+                'sticky': bool(unplaced),
+                'title': _("Membership renewed"),
+                'message': message,
+                'next': {'type': 'ir.actions.act_window_close'},
+            },
+        }
+
     def _fitness_renew_cash_on_a_new_plan(self, new_plan):
         """Renew onto a different commitment - Mensual to Trimestral.
 
@@ -660,7 +760,7 @@ class SaleOrder(models.Model):
             raise UserError(_(
                 "%(name)s carries no membership product, so its plan cannot "
                 "be changed.", name=self.name))
-        product = variant.product_tmpl_id
+        product = variant.product_tmpl_id._fitness_renews_as()
 
         digest = self._get_order_digest(
             origin='renewal', lang=recipient_lang(self.env, self.partner_id))
@@ -741,7 +841,7 @@ class SaleOrder(models.Model):
             raise UserError(_(
                 "%(name)s carries no membership product, so there is nothing "
                 "to renew.", name=self.name))
-        product = variant.product_tmpl_id
+        product = variant.product_tmpl_id._fitness_renews_as()
         state = self.partner_id._fitness_renewal_state(product)
         if state['order'] and state['order'] != self and \
                 state['order'].subscription_state in ('3_progress', '4_paused'):
@@ -749,20 +849,7 @@ class SaleOrder(models.Model):
                 "%(who)s already has %(other)s running on this plan. Renew "
                 "that one instead.",
                 who=self.partner_id.name, other=state['order'].name))
-        plan = new_plan or self.plan_id
-        order = self.env['sale.order'].sudo().create({
-            'partner_id': self.partner_id.id,
-            'plan_id': plan.id,
-            'fitness_payment_method': 'cash',
-        })
-        # Plan first, then the lines - never together (see above).
-        order.flush_recordset()
-        lines = product.sudo().fitness_order_line_vals(
-            self.partner_id, plan=plan,
-            period_price=product.fitness_effective_price())
-        order.write({'order_line': [(0, 0, v) for v in lines]})
-        order.action_confirm()
-        invoice = order._fitness_take_first_period_in_cash()
+        order, invoice = self._fitness_new_order_in_cash(new_plan or self.plan_id)
         _logger.info(
             "[RENEWAL] %s closed; renewed in cash as %s by %s (invoice %s)",
             self.name, order.name, self.env.user.login, invoice.name)
