@@ -186,6 +186,10 @@ class FitnessDeskSaleWizard(models.TransientModel):
           instead. A trial SOLD for cash at the desk works exactly as it
           always has, spending the entitlement as a paid trial does -
           owner decision Q6, and the reason this is not excluded from both.
+
+        A plan off sale that is renewed on another (the opening promos) is
+        not sold here either. The private plans are off sale too, and stay:
+        the desk is the only place they are sold.
         """
         self.ensure_one()
         # Orders sell variants: a product whose variants are all archived
@@ -194,6 +198,11 @@ class FitnessDeskSaleWizard(models.TransientModel):
         domain = ['|', ('fitness_is_package', '=', True),
                        ('fitness_is_subscription_plan', '=', True),
                   ('product_variant_ids', 'any', [('active', '=', True)])]
+        retired = self.env['product.template'].sudo().search([
+            ('fitness_is_subscription_plan', '=', True), ('sale_ok', '=', False),
+        ]).filtered(lambda p: p._fitness_renews_as() != p)
+        if retired:
+            domain = domain + [('id', 'not in', retired.ids)]
         if self.payment_method == 'free':
             trials = self._trial_products()
             if trials:
